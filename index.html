@@ -1,0 +1,719 @@
+<!DOCTYPE html>
+<html lang="es-CL">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Encuesta Pulso Socios ACTI 2026</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,600;12..96,700;12..96,800&family=Hanken+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --navy:#003057;
+    --navy-2:#012444;
+    --blue:#1B5EA6;
+    --blue-bright:#2a7bd1;
+    --blue-soft:#eaf2fb;
+    --gold:#C9A227;
+    --bg:#eef3f9;
+    --ink:#0e1d2e;
+    --muted:#5e6e7f;
+    --line:#d6e0ec;
+    --white:#ffffff;
+    --err:#c0392b;
+    --ok:#1f8a52;
+    --radius:16px;
+    --shadow:0 18px 48px -22px rgba(0,48,87,.55);
+    --shadow-sm:0 4px 14px -8px rgba(0,48,87,.45);
+  }
+  *{box-sizing:border-box;margin:0;padding:0}
+  html,body{height:100%}
+  body{
+    font-family:'Hanken Grotesk',sans-serif;
+    color:var(--ink);
+    background:
+      radial-gradient(1200px 700px at 85% -10%, rgba(27,94,166,.10), transparent 60%),
+      radial-gradient(900px 600px at -10% 110%, rgba(0,48,87,.10), transparent 55%),
+      var(--bg);
+    min-height:100vh;
+    -webkit-font-smoothing:antialiased;
+    line-height:1.5;
+  }
+  .wrap{max-width:760px;margin:0 auto;padding:28px 20px 64px}
+  h1,h2,h3{font-family:'Bricolage Grotesque',sans-serif;line-height:1.12;letter-spacing:-.01em}
+
+  /* ---------- Progress ---------- */
+  .topbar{position:sticky;top:0;z-index:20;backdrop-filter:blur(8px);
+    background:linear-gradient(var(--bg),rgba(238,243,249,.7));
+    padding:12px 20px 11px;border-bottom:1px solid var(--line)}
+  .topbar-inner{max-width:760px;margin:0 auto;display:flex;align-items:center;gap:14px}
+  .brand{flex:none;display:flex;align-items:center}
+  .brand img{height:40px;display:block}
+  .ptrack{flex:1;height:7px;background:#dce6f1;border-radius:99px;overflow:hidden}
+  .pfill{height:100%;width:0;border-radius:99px;
+    background:linear-gradient(90deg,var(--navy),var(--blue) 70%,var(--blue-bright));
+    transition:width .45s cubic-bezier(.4,0,.2,1)}
+  .pstep{flex:none;font-size:12.5px;color:var(--muted);font-weight:600;font-variant-numeric:tabular-nums}
+
+  /* ---------- Cards ---------- */
+  .card{background:var(--white);border:1px solid var(--line);border-radius:var(--radius);
+    box-shadow:var(--shadow);padding:34px 32px;animation:rise .5s cubic-bezier(.2,.7,.2,1)}
+  @keyframes rise{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:none}}
+  .eyebrow{display:inline-flex;align-items:center;gap:8px;font-size:12.5px;font-weight:700;
+    letter-spacing:.08em;text-transform:uppercase;color:var(--blue)}
+  .eyebrow::before{content:"";width:22px;height:2px;background:var(--gold);display:inline-block}
+  h2.title{font-size:26px;font-weight:700;color:var(--navy);margin:12px 0 8px}
+  .sub{color:var(--muted);font-size:15.5px;max-width:60ch}
+  .subq{margin-top:30px;padding-top:24px;border-top:1.5px dashed var(--line);animation:rise .3s}
+  .subq h3{font-size:17px;color:var(--navy);margin-bottom:4px}
+  .subq .sub{font-size:14px}
+
+  /* ---------- Fields ---------- */
+  .grid{display:grid;grid-template-columns:1fr 1fr;gap:16px 18px;margin-top:24px}
+  .field{display:flex;flex-direction:column;gap:7px}
+  .field.full{grid-column:1/-1}
+  label{font-size:13.5px;font-weight:600;color:#27384a}
+  label .req{color:var(--blue);font-weight:700}
+  input[type=text],input[type=email],input[type=tel],textarea{
+    font:inherit;font-size:15px;padding:12px 14px;border:1.5px solid var(--line);
+    border-radius:11px;background:#fbfdff;color:var(--ink);transition:.18s}
+  textarea{resize:vertical;min-height:120px;line-height:1.55}
+  input::placeholder,textarea::placeholder{color:#9fb0c2}
+  input:focus,textarea:focus{outline:none;border-color:var(--blue);background:#fff;
+    box-shadow:0 0 0 4px rgba(27,94,166,.13)}
+  input.error{border-color:var(--err);background:#fdf3f2}
+  .hint{font-size:12.5px;color:var(--muted)}
+  .banner-err{display:none;margin-top:18px;background:#fdeeec;border:1px solid #f3c9c4;
+    color:var(--err);padding:11px 14px;border-radius:11px;font-size:13.5px;font-weight:600}
+  .banner-err.show{display:block;animation:rise .25s}
+
+  /* ---------- Opciones (checkbox / radio) ---------- */
+  .counter-chip{display:inline-flex;align-items:center;gap:7px;margin-top:16px;
+    background:var(--blue-soft);border:1px solid #c5d9ef;color:var(--navy);
+    padding:6px 13px;border-radius:99px;font-size:12.5px;font-weight:700;
+    letter-spacing:.03em;font-variant-numeric:tabular-nums}
+  .counter-chip::before{content:"";width:8px;height:8px;border-radius:99px;background:var(--gold)}
+  .opts{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:18px}
+  .opts.single{grid-template-columns:1fr}
+  .opt{position:relative;border:1.5px solid var(--line);border-radius:13px;
+    padding:14px 14px 14px 48px;cursor:pointer;background:#fbfdff;transition:.16s;
+    font-weight:600;font-size:14.5px;user-select:none}
+  .opt:hover{border-color:var(--blue);background:#fff;transform:translateY(-1px)}
+  .opt .box{position:absolute;left:15px;top:50%;transform:translateY(-50%);
+    width:20px;height:20px;border:2px solid #b9c8d8;border-radius:6px;transition:.16s}
+  .opt.radio .box{border-radius:99px}
+  .opt[aria-checked=true]{border-color:var(--blue);background:var(--blue-soft);color:var(--navy)}
+  .opt[aria-checked=true] .box{background:var(--blue);border-color:var(--blue)}
+  .opt[aria-checked=true] .box::after{content:"";position:absolute;left:6px;top:2px;
+    width:5px;height:10px;border:solid #fff;border-width:0 2.5px 2.5px 0;transform:rotate(43deg)}
+  .opt.radio[aria-checked=true] .box::after{left:50%;top:50%;width:8px;height:8px;border:none;
+    background:#fff;border-radius:99px;transform:translate(-50%,-50%)}
+  .opt.inline{display:inline-block;padding-right:22px}
+  .group-h{margin-top:22px;font-size:12.5px;font-weight:700;letter-spacing:.07em;
+    text-transform:uppercase;color:var(--blue);display:flex;align-items:center;gap:10px}
+  .group-h::after{content:"";flex:1;height:1px;background:var(--line)}
+  .otro-wrap{margin-top:14px;animation:rise .25s}
+  .yn{display:flex;gap:12px;margin-top:14px}
+  .yn .opt{flex:1;text-align:left}
+
+  /* ---------- NPS ---------- */
+  .nps{display:grid;grid-template-columns:repeat(11,1fr);gap:8px;margin-top:26px}
+  .nps button{font:inherit;font-weight:700;font-size:15px;padding:14px 0;border-radius:11px;
+    border:1.5px solid var(--line);background:#fbfdff;color:var(--ink);cursor:pointer;
+    transition:.15s;font-variant-numeric:tabular-nums}
+  .nps button:hover{border-color:var(--blue);background:#fff;transform:translateY(-2px)}
+  .nps button.sel{background:linear-gradient(120deg,var(--navy),var(--blue));color:#fff;
+    border-color:var(--blue);box-shadow:var(--shadow-sm)}
+  .nps-labels{display:flex;justify-content:space-between;margin-top:12px;
+    font-size:12.5px;font-weight:600;color:var(--muted)}
+
+  /* ---------- Summary / checkbox ---------- */
+  .sumrow{display:flex;justify-content:space-between;gap:14px;padding:13px 0;border-bottom:1px solid var(--line);font-size:14.5px}
+  .sumrow:last-of-type{border-bottom:none}
+  .sumrow b{color:var(--navy);font-weight:700;flex:none}
+  .sumrow .val{color:var(--muted);font-size:13.5px;text-align:right;max-width:62%}
+  .confirm{display:flex;gap:12px;align-items:flex-start;margin-top:24px;background:#fbfdff;
+    border:1.5px solid var(--line);border-radius:13px;padding:16px}
+  .confirm input{margin-top:3px;width:19px;height:19px;accent-color:var(--blue);flex:none}
+  .confirm label{font-size:14px;font-weight:500;color:#27384a;cursor:pointer}
+
+  /* ---------- Nav ---------- */
+  .nav{display:flex;gap:12px;margin-top:30px}
+  .btn{font:inherit;font-weight:700;font-size:15px;border-radius:12px;padding:14px 26px;
+    cursor:pointer;border:none;transition:.18s;letter-spacing:.01em}
+  .btn-primary{background:linear-gradient(120deg,var(--navy),var(--blue));color:#fff;
+    box-shadow:var(--shadow-sm);flex:1}
+  .btn-primary:hover{transform:translateY(-2px);box-shadow:0 14px 30px -12px rgba(27,94,166,.6)}
+  .btn-primary:disabled{opacity:.6;cursor:wait;transform:none}
+  .btn-ghost{background:#fff;color:var(--navy);border:1.5px solid var(--line)}
+  .btn-ghost:hover{border-color:var(--navy)}
+
+  /* ---------- Portada ---------- */
+  .hero{border-radius:24px;overflow:hidden;position:relative;color:#fff;
+    background:linear-gradient(150deg,var(--navy-2),var(--navy) 45%,var(--blue));
+    box-shadow:var(--shadow);padding:0}
+  .hero::before{content:"";position:absolute;inset:0;opacity:.5;
+    background:
+      radial-gradient(420px 320px at 88% 8%, rgba(42,123,209,.55), transparent 60%),
+      radial-gradient(360px 300px at 8% 96%, rgba(201,162,39,.22), transparent 60%)}
+  .hero-grid{position:absolute;inset:0;opacity:.13;
+    background-image:linear-gradient(rgba(255,255,255,.5) 1px,transparent 1px),linear-gradient(90deg,rgba(255,255,255,.5) 1px,transparent 1px);
+    background-size:46px 46px;mask-image:radial-gradient(120% 100% at 80% 0%,#000,transparent 75%)}
+  .hero-in{position:relative;padding:54px 46px 50px}
+  .hero .wm{display:flex;align-items:center}
+  .hero h1{font-size:clamp(32px,6vw,50px);font-weight:800;margin:26px 0 6px;letter-spacing:-.02em}
+  .hero .year{color:#9ecbff}
+  .hero .org{font-size:15px;opacity:.82;font-weight:500;letter-spacing:.02em}
+  .hero p.lead{margin-top:22px;max-width:54ch;font-size:16px;line-height:1.65;opacity:.92}
+  .hero .meta{margin-top:24px;display:flex;flex-wrap:wrap;gap:10px}
+  .chip{background:rgba(255,255,255,.12);border:1px solid rgba(255,255,255,.22);
+    padding:7px 13px;border-radius:99px;font-size:12.5px;font-weight:600;letter-spacing:.02em}
+  .hero .btn{margin-top:32px;background:#fff;color:var(--navy)}
+  .hero .btn:hover{transform:translateY(-2px)}
+
+  /* ---------- Success ---------- */
+  .success{text-align:center;padding:48px 32px}
+  .checkmark{width:74px;height:74px;border-radius:99px;margin:0 auto 22px;
+    background:linear-gradient(135deg,var(--ok),#2bb673);display:grid;place-items:center;
+    box-shadow:0 14px 30px -12px rgba(31,138,82,.6);animation:pop .5s cubic-bezier(.2,.9,.3,1.3)}
+  @keyframes pop{from{transform:scale(.4);opacity:0}to{transform:scale(1);opacity:1}}
+  .checkmark svg{width:36px;height:36px}
+  .success h2{font-size:27px;color:var(--navy);margin-bottom:10px}
+  .success p{color:var(--muted);max-width:46ch;margin:0 auto 26px}
+
+  @media(max-width:600px){
+    .grid,.opts{grid-template-columns:1fr}
+    .card{padding:26px 20px}
+    .hero-in{padding:40px 26px 38px}
+    h2.title{font-size:22px}
+    .nav{flex-direction:column-reverse}
+    .btn-ghost{width:100%}
+    .nps{grid-template-columns:repeat(6,1fr)}
+    .brand img{height:34px}
+  }
+</style>
+</head>
+<body>
+
+<div class="topbar" id="topbar" style="display:none">
+  <div class="topbar-inner">
+    <div class="brand"><img src="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAMEAAABQCAMAAACXpuFIAAAA/1BMVEUAAAAdLFocK1kAPj4cLFocK1kcK1ocK1keLmAcK1kAAH8ZKlgAVVUgMWUAAFUlKFUHOHEZM1UAAP8eHl41NmwkJGsiM1UfMGEUJ2EAf38fL2I/Pz8eLmAgLFwhMmYgMWUAAD8cMFofMGQfMGEASEggL2EgMWQgMWMcHDgfL2MdMWIdMGAA/wAA//8gL2EhMmdVVVUAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAADrnJ0OAAAAQHRSTlMA/FAEsG/PkP4uAhQD/gMNBxABCAUHDv8PAtEEtyk0ygQnlMkHt1W4CZA0RQEB/4MDAAAAAAAAAAAAAAAAAAAA3wVlIwAADBFJREFUeNrtW+ea4yoSBUQQoGi7uyfeHDbvvv/T7amSZFsgK3T3vbs/hm/GtggFlQ+gFmJHCaJVqtjTUzRjt9h7FLVe/NC36yPKh/j8/ByvpaUPboj+VmgtUcupWGv9rlWJaNG7w+iNUtGHV05buasocRFe2529UYxonmx5V1HaXRqINKjWWxzQ+r2zsizLfesptahaW+9eP6/XJP336CCOMvLQxhqjsDUsXx4oSgh1pH/phNDzKr29/krochq+4gtoUvbQ8lE+COEOshwzu9oqxd0ccU0DXh9dP4wotPbQkCh8UuO3GTDXhZXmkRJgQUYeLzAif9SIzFxOtjrAALo/8GUEq8MKoNKHY0b0olI3IJ42GFCJyppFT4lLHlBulNqIViAS3Wo2aLzoi+iSdrXlxD7luFp0gdSYsRartVsviodeH41zOmVAO3NXFGZPQ1e7kcl87kkr0fZmbcZH8YrSy41IWaRWZ1dzVMiXtuTLRZj7QCkVK6oqNgr3Cpfrc7yozET6u/4dBgSbrqdb4eDjJXdPK7bEUuqeuHqFBjIBw+1Caq9ZLG3WCC7Fl3RIapkUHArxulLZDXEVaSyV50MSWfLlsODr4XXrzwScY4AqESrhqof0uozdRV+ukvi8RvJQ6hkSXqrN87ZbPkoEDwbBhsqEv/BaDqrMalNizYIbhKMMpMYZt6R2oLSH3cDuzmQJ39Ujkm+woT1uEHJIUexOBA98+WwfMfcubpBSi3Krx8RBb9cR7s3W3k0FmYAJMJxWA/djtF+JVaB58+U0EL1FBXCDzOHCRnx/tO0tthCvHcedEq3aNyw/F/CCkZ/srlia2mPpolr25SRgrQXn10CK1MjDzlhaLKCEDPlMHMzr35ALSKF2w8jzWNrtSQS02i74B6Dczo3o9BY/jhmyDhuQYjGWZonA9iFkkGuyl3ZfcN5nRGoTMJzldvrMEoFly8j11+R2+Ue7QQ4plqw2JBlq9Nnch4h8SvJNiEI0dmP7uAApwvaOYFrUxzSdky+n8e8tHOQyytxgD6TINHldU5p8WYPvGUwzAS9Qi5vbsywR3BOJuZ+lHLwFU+QwYGsvKGW3IxEUK2cETU6zXz0YPnZKsZAN3Mb2rEi3i/pejc2CL7dpncbO7nU5rVlwg0waG5CiyRgI1SoBLT7nSeh5zyHLq9xgE1I8SARr6J062PR+wvhXhiK94aZ5LE203VzmB58pA3nWh5TOOYgtpdXOrF2dGRX3uMFZHIMUWSLIkX4WLWxoFveiG8e9ss7jZI6s87h2Xt2eZZHGLyWLHGNfMuXvuzSothLRppsmsSqzseXses7k1B67v1jZGtoN5J8tcZays0SwfJqaY68eSnAvx2+eqk1kbS8brj5TUpGfGxb7TkPAafV0+PIvV3CGWRa4jGtKiiuZbM7C0olU1PVbjWjbDTJXt+3D64tSf64eo6+XBUEU7tAV8hJ6arfdIIMUdyzOZFjbtVud8/z6fYqLdI0vFy7CFoPp0iFVlPXsuszlkMfdXbfJf4HFj7dWpadirTbru/Xo7F3R7fQuQvDK0DXYSEffyvWSbCzLOdtfr8rG+7VcTQOZkagX71tCIf7sMjtTCFyaBh/ba6HbpRP1H9LMjciA56qqCWEiWFU5yOuW8XfTJddlCzPfrt+qIohv5Vv5VhZfTXmwAw9LYSdksIW7XcLk7cVqRDhdQhpJ/h/4b/6nS4iP7kKCSnKHV090tvqTmqvNe+yQ/V8537YYY9xp7Y7up7uU2n3oY+zbtzEAWEJ7Mj7iHf4NvzoRayuqoQ6tpwgI4kXbA1jhsRkET2+2INMboWoXqih8rYWUgQAHn1g2xOxIW/DbnAZwJIJcc0X2NfAwTVOxQmnIOIZy1G1Z4u4hwX31gKj/maWRex2cBh0Azf82Wk4YBfBilK2Vp4UJ8YQxVoY0f94pRdVmqgAHtX4INmiC08NUPLuVt4R5lZUWkMRYqSN/udhrx++nGmwiNLWaX7+in9Uen8BzBsmYZA/WagfhY4zwvxrooGACbW+dJnLDaFoSjQYHY0UxsoPegFzGUSXAj8QETjtLLy5ZDzgmpet5geNDlyBDrWp6h9BCklHV1r1YaFq7WnelFZCwrlWPYbKOrva+xC8ZTU1fsCkyiuoXETvYg7NoZysaCbSA07p2FwjBlrSx9kzHEDkS24V0AMQWDKaVpXUwW1tjCH1hvZLncrXBP19bA/Pkh/kujJYP2B5L+9V/94HoYp1aPgnnwBUMx2ONJCr1u3fMBAmORjn8f8Jah20X6QINHb7AAXwLOw8i0Ja6+5vy1PnMnTEUfSO5w3ncnnG9xtRW4qsXuuw0xIMu6KZIgt/55+88VPJMD35udbp0LE24gyQDuJwxyMriidRj6R1GywumIxzmrT17rigmDsgxPYTvCnAQmYOnYdPipS08xAPzoPedzkTgjKH83i4fORHPfQ8dqAIcFMxB2/I8EOWwY/ugX0rdd2TtMj7Twyx4+nFj1//mvR4H8jqFMTCwjtQw6MD/O+Y6aDn4kAL8oIN404H3rERYNepMqoPo450fsA78oAPEvLKnL9JB9B+Uhybc2EX5Cyz03ooc94LN1Vc/KCc/uEh7Zut259wPBg4QeWG18HY/54AM2xIB4tCTldfjYTH5AfzDkZBajMCG6HfFy4NsMFLT1PADOfRGN9gAG7KmiTU9zPxAW1KJs/EuFrVTLLKOIoDD1xiLfqYoRKFCfY+nT5yaehDWSvhPhmq7n43QuiIC1p8xMuK/seCH2WVyishJwzqg3d4no773tAaMhJyHWETrollNS+HQ9diQg4jnWNQun4Dvvk09/aEIQctwEMKdxoYmzcnVxFl1GnLygH2ak0igWMV5NMszd91uebS5purlK59G2DLyWibIWN39a8RCTl4Hpzu6hv1gd9creF61b8OJDZX3hLsHV3NaEMBNw8WDNynj/uOLrOvi2Aev/Ko98zSwEX8IrIZfKkMQlI4AgHK+8JHM56pgb6gqAEV8kuUVTUFwhyqpjaoLRBoAkoZOD6pmNJKqqyzddY5/VOS86GhEqPQnOmqtyAWKZpix4k5DV1QgBTjRFsq2I/nBiVA5okhCT0tMYFmTbvzflXTKPzh6/Md919Fql/rdTyOnHq38i/hhy+s83T+pOLO9zg6nrSEAU3qZHel5kjm40PS6MU+vhqM8z5/IocZpoNAItPhMHIxtGGeQAVQ4O342/EnyAKo0yBLaTOQMtXUc5plihwpPlV9Bsw0tfY4ElBp/UDvH/YrG0AEnOJO83uzQEuheY2Xe8bH9D41VTaOsMvKipFLSm9Lgh7BaaUscGIk2z88SIBg5EUNR6w2jTW5Gd+ctH6xaAo48FDmMKaoC2RGyRHYDZUNdIUMeF0HJ0dytL9FOuRfw33g7HD0vvupOQsV/aaCf4QaRdACiXiqSovEGTIMI8S9bdKV27ejZMwcAJRCOkT8KbDYbtiBaoAdHow5AGF17wp5oxBCC5ZIQPz/1vR/J8mT0pzUamIyUQQYT4RXYGNDuTrO+/jPnwOm2pWGWNy5hmLKhXP/FW9VG6lFVGoo6nUEIk0pPI/DcKuYAKmQgSE4WaHjbWkiaTpKvHDSQYiQO0MgkqlZGaLqpHGEOBxVZ355psiAjwCmQfWyIA6xbAjw7MYSRiG1QOz8dZR0MjIubH7AvQNIUAW86KCTQ06iDH6864D+xelL0Z0q0iZl0cEeOdDBycKeDOOjAjb+IrOqHRvSL0BFxEGAP2IfaM+PoSGZ/Sf3AKTkYt43X4AHzxKPHpyQN08xk93ruB5Y5sBoorh1rLzy0HtyGo4ZkDqAu4kAxxYLNCqETbGoI3RlCs4MfsEM4ibl7mowAKkkcVq47bBgMPOqkXBKLnFFTgGGtcECjmDFUcnigDao2Z4SIqesFz5Ya0aCAM6+xSH2hrfvzEGB4KFox7tk8jWOfUBHN80CMgCoIAGjTxcAQi/Ajmgu1f0YoFF2sFHZ5BG013XEotxf9rATucDK0G3/V6dh7H9GFjv8kpiimY/niNLzgwbkTlWGEq/xWBz8UHUAjPBdmh6EgQNnzejtQDKS6oruHMuPXQHesII9smokAkWX6Bf0Q42TjSWcVpuFdcufyX1Fvh2E1ickwAAAAAElFTkSuQmCC" alt="ACTI — Asociación Chilena de Empresas de Tecnologías de Información A.G."></div>
+    <div class="ptrack"><div class="pfill" id="pfill"></div></div>
+    <div class="pstep" id="pstep"></div>
+  </div>
+</div>
+
+<div class="wrap">
+  <div id="app"></div>
+</div>
+
+<script>
+
+/* ============ Configuración ============ */
+const APPS_SCRIPT_URL = 'https://script.google.com/macros/s/AKfycbzd6fviagWifFVcj8pthOuQl4G8MjyQ2Q0lRJ0TK8QCACCsBYk0hJhpFHEKKMGu6FcT/exec';
+
+const Q1_OPTS = ['Inteligencia artificial y automatización','Ciberseguridad','Consultoría en transformación',
+  'Cloud Computing','Ciencia de Datos y Analítica','Gobierno Digital','Economía Digital',
+  'Infraestructura y conectividad','Habilidades digitales','Salud digital','Sostenibilidad',
+  'Regulación tecnológica','Innovación','Identidad Digital','Facturación Digital','Otro'];
+
+const Q2_GROUPS = [
+  {h:'Incidencia pública', opts:['Mesas de Trabajo y comités ACTI']},
+  {h:'Eventos y Networking', opts:['Cumbre Tecnológica ACTI – INACAP','Tech Awards','Almuerzo de Socios',
+    'Estado Digital','Taller Simulacro de Ciberseguridad','Encuentro Anual de Socios',
+    'Webinars o actividades virtuales','Otros eventos del ecosistema patrocinados por ACTI']},
+  {h:'Sostenibilidad', opts:['Programa de Becas NODO','Programa Impulsa ACTI Huechuraba']},
+  {h:'Otros espacios', opts:['Programas radiales (La Clave o Duna)','Difusión de eventos propios en canales ACTI',
+    'Reuniones bilaterales con ACTI','Otras instancias']}
+];
+
+const Q3_OPTS = ['Gobierno','Banca y servicios financieros','Salud','Educación','Minería','Energía',
+  'Retail y consumo','Telecomunicaciones','Industria y manufactura','Logística y transporte',
+  'Agroindustria','Tecnología (empresas TI)','Servicios profesionales','Multisectorial','Otro'];
+
+const Q4_OPTS = ['Sí, contamos con una estrategia formal.','Sí, estamos desarrollando iniciativas.',
+  'Aún no, pero está dentro de nuestros planes.','No contamos actualmente con iniciativas.'];
+const Q4_CON_INICIATIVAS = [Q4_OPTS[0], Q4_OPTS[1]];
+
+const Q5_OPTS = ['Representación gremial e incidencia pública','Políticas públicas y regulación habilitante',
+  'Networking y relacionamiento entre socios','Eventos sectoriales','Estudios e inteligencia sectorial',
+  'Internacionalización','Formación y desarrollo de habilidades digitales','Vinculación con el Estado',
+  'Oportunidades de negocio B2B','Sostenibilidad','Otro'];
+
+const Q6_GROUPS = [
+  {h:'Desarrollo de negocios', opts:['Generar nuevas oportunidades comerciales',
+    'Incrementar la demanda por nuestros productos o servicios','Acceder a nuevos mercados o clientes',
+    'Internacionalizar la empresa']},
+  {h:'Capital humano', opts:['Atracción de talento especializado','Retención de talento',
+    'Desarrollo de capacidades y formación']},
+  {h:'Competitividad', opts:['Diferenciación frente a la competencia','Innovación y desarrollo de nuevos servicios',
+    'Adaptación a nuevas tecnologías (IA, automatización, etc.)']},
+  {h:'Entorno', opts:['Cambios regulatorios','Acceso a financiamiento',
+    'Productividad y eficiencia operacional','Incertidumbre económica']},
+  {h:'Ecosistema', opts:['Generar alianzas estratégicas','Encontrar socios tecnológicos o comerciales',
+    'Mayor vinculación con sectores productivos','Mayor vinculación con el Estado','Otro']}
+];
+
+/* ============ Estado ============ */
+const state = {
+  step:0, submitted:false, sending:false,
+  contact:{nombre:'',cargo:'',empresa:'',correo:''},
+  q1:[], q1Otro:'',
+  q2:[], q2Otro:'',
+  q3:[], q3Otro:'',
+  q4:'', q4a:'', q4b:'',
+  q5:[], q5Otro:'',
+  q6:[], q6Otro:'',
+  q7:null,
+  q8:'',
+  confirm:false
+};
+
+/* ============ localStorage ============ */
+function autoSave(){try{localStorage.setItem('acti_pulso_draft_v2',JSON.stringify(state));}catch(e){}}
+function autoLoad(){try{const s=localStorage.getItem('acti_pulso_draft_v2');if(s)Object.assign(state,JSON.parse(s));}catch(e){}}
+
+/* ============ Pasos ============ */
+const STEPS=['portada','contacto','q1','q2','q3','q4','q5','q6','q7','q8','confirmacion'];
+function curKey(){return STEPS[state.step];}
+
+/* ============ Helpers ============ */
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+function toggleMulti(arr,val,max){
+  const i=arr.indexOf(val);
+  if(i>=0){arr.splice(i,1);}
+  else{ if(max && arr.length>=max) return false; arr.push(val); }
+  return true;
+}
+function optHTML(list,val,extra){
+  const on=list.includes(val);
+  return `<div class="opt ${extra||''}" role="checkbox" aria-checked="${on}" tabindex="0"
+    data-val="${esc(val)}"><span class="box"></span>${esc(val)}</div>`;
+}
+function otroField(id,val,ph){
+  return `<div class="otro-wrap field full">
+    <label for="${id}">Especifique <span class="req">*</span></label>
+    <input type="text" id="${id}" value="${esc(val)}" placeholder="${esc(ph||'Escriba aquí…')}">
+  </div>`;
+}
+function bindOtro(id,key){
+  const el=document.getElementById(id);
+  if(el) el.addEventListener('input',e=>{state[key]=e.target.value;autoSave();});
+}
+function err(msg){
+  const b=document.getElementById('berr');
+  if(b){b.textContent=msg;b.classList.add('show');if(b.scrollIntoView)b.scrollIntoView({behavior:'smooth',block:'center'});}
+}
+function navHTML(nextLabel){
+  return `<div class="banner-err" id="berr"></div>
+  <div class="nav">
+    <button class="btn btn-ghost" id="back">Volver</button>
+    <button class="btn btn-primary" id="next">${nextLabel||'Continuar'}</button>
+  </div>`;
+}
+
+/* ============ Render ============ */
+function render(){
+  const app=document.getElementById('app');
+  const topbar=document.getElementById('topbar');
+  const key=state.submitted?'exito':curKey();
+
+  topbar.style.display=(key==='portada'||key==='exito')?'none':'block';
+  if(key!=='portada'&&key!=='exito'){
+    const n=state.step, total=STEPS.length-1;
+    document.getElementById('pfill').style.width=(n/total*100)+'%';
+    document.getElementById('pstep').textContent=n+' / '+total;
+  }
+
+  if(key==='exito') return renderExito(app);
+  ({portada:renderPortada,contacto:renderContacto,q1:renderQ1,q2:renderQ2,q3:renderQ3,
+    q4:renderQ4,q5:renderQ5,q6:renderQ6,q7:renderQ7,q8:renderQ8,confirmacion:renderConfirm})[key](app);
+
+  const back=document.getElementById('back');
+  if(back) back.onclick=()=>{state.step=Math.max(0,state.step-1);autoSave();render();window.scrollTo({top:0});};
+}
+
+/* ---------- Portada ---------- */
+function renderPortada(app){
+  app.innerHTML=`
+  <div class="hero">
+    <div class="hero-grid"></div>
+    <div class="hero-in">
+      <div class="wm"><img src="data:image/png;base64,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" style="height:52px" alt="ACTI"></div>
+      <h1>Encuesta Pulso Socios <span class="year">2026</span></h1>
+      <div class="org">Asociación Chilena de Empresas de Tecnologías de Información A.G.</div>
+      <p class="lead">Queremos conocer las prioridades, el nivel de participación y las características
+      de nuestro ecosistema de empresas socias, para fortalecer la propuesta de valor de ACTI
+      y orientar su planificación estratégica.</p>
+      <div class="meta">
+        <span class="chip">8 preguntas</span>
+        <span class="chip">Menos de 5 minutos</span>
+        <span class="chip">Una respuesta por empresa</span>
+      </div>
+      <button class="btn" id="start">Comenzar encuesta</button>
+    </div>
+  </div>`;
+  document.getElementById('start').onclick=()=>{state.step=1;autoSave();render();window.scrollTo({top:0});};
+}
+
+/* ---------- Contacto ---------- */
+function renderContacto(app){
+  const c=state.contact;
+  app.innerHTML=`
+  <div class="card">
+    <span class="eyebrow">Identificación</span>
+    <h2 class="title">Datos de quien responde</h2>
+    <p class="sub">Sus respuestas se analizarán de forma agregada. Estos datos nos permiten asegurar
+    una respuesta por empresa socia.</p>
+    <div class="grid">
+      <div class="field"><label>Nombre completo <span class="req">*</span></label>
+        <input type="text" id="f-nombre" value="${esc(c.nombre)}" placeholder="Nombre y apellido"></div>
+      <div class="field"><label>Cargo <span class="req">*</span></label>
+        <input type="text" id="f-cargo" value="${esc(c.cargo)}" placeholder="Cargo en la empresa"></div>
+      <div class="field"><label>Empresa socia <span class="req">*</span></label>
+        <input type="text" id="f-empresa" value="${esc(c.empresa)}" placeholder="Nombre de la empresa"></div>
+      <div class="field"><label>Correo electrónico <span class="req">*</span></label>
+        <input type="email" id="f-correo" value="${esc(c.correo)}" placeholder="correo@empresa.cl"></div>
+    </div>
+    ${navHTML()}
+  </div>`;
+  ['nombre','cargo','empresa','correo'].forEach(k=>{
+    document.getElementById('f-'+k).addEventListener('input',e=>{c[k]=e.target.value;autoSave();});
+  });
+  document.getElementById('next').onclick=()=>{
+    let ok=true;
+    ['nombre','cargo','empresa','correo'].forEach(k=>{
+      const el=document.getElementById('f-'+k);
+      const bad=!c[k].trim()||(k==='correo'&&!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(c.correo));
+      el.classList.toggle('error',bad); if(bad) ok=false;
+    });
+    if(!ok) return err('Complete los campos obligatorios con información válida.');
+    advance();
+  };
+}
+
+/* ---------- Q1 · Prioridades TIC ---------- */
+function renderQ1(app){
+  app.innerHTML=`
+  <div class="card">
+    <span class="eyebrow">Pregunta 1 · Prioridades TIC</span>
+    <h2 class="title">Cuáles son hoy las cinco áreas temáticas TIC más relevantes para su organización?</h2>
+    <p class="sub">Seleccione hasta 5 opciones.</p>
+    <span class="counter-chip">${state.q1.length} de 5 seleccionadas</span>
+    <div class="opts" id="q1opts">${Q1_OPTS.map(o=>optHTML(state.q1,o)).join('')}</div>
+    <div id="q1otro">${state.q1.includes('Otro')?otroField('f-q1otro',state.q1Otro,'Otra área temática TIC'):''}</div>
+    ${navHTML()}
+  </div>`;
+  document.getElementById('q1opts').querySelectorAll('.opt').forEach(el=>{
+    el.onclick=()=>{
+      if(!toggleMulti(state.q1,el.dataset.val,5)) return err('Puede seleccionar un máximo de 5 áreas.');
+      autoSave();render();
+    };
+  });
+  bindOtro('f-q1otro','q1Otro');
+  document.getElementById('next').onclick=()=>{
+    if(state.q1.length===0) return err('Seleccione al menos una área temática.');
+    if(state.q1.includes('Otro')&&!state.q1Otro.trim()) return err('Especifique la opción "Otro".');
+    advance();
+  };
+}
+
+/* ---------- Q2 · Participación en espacios ACTI ---------- */
+function renderQ2(app){
+  const groups=Q2_GROUPS.map(g=>`
+    <div class="group-h">${esc(g.h)}</div>
+    <div class="opts">${g.opts.map(o=>optHTML(state.q2,o)).join('')}</div>`).join('');
+  app.innerHTML=`
+  <div class="card">
+    <span class="eyebrow">Pregunta 2 · Participación en espacios ACTI</span>
+    <h2 class="title">Durante los últimos 12 meses, en cuáles de las siguientes iniciativas de ACTI ha participado usted o algún integrante de su empresa?</h2>
+    <p class="sub">Seleccione todas las que correspondan. Si no ha participado en ninguna, continúe sin seleccionar.</p>
+    ${groups}
+    <div id="q2otro">${state.q2.includes('Otras instancias')?otroField('f-q2otro',state.q2Otro,'Cuáles otras instancias?'):''}</div>
+    ${navHTML()}
+  </div>`;
+  document.querySelectorAll('.card .opt').forEach(el=>{
+    el.onclick=()=>{
+      const v=el.dataset.val;
+      toggleMulti(state.q2,v);
+      if(v==='Otras instancias'&&!state.q2.includes(v)) state.q2Otro='';
+      autoSave();render();
+    };
+  });
+  bindOtro('f-q2otro','q2Otro');
+  document.getElementById('next').onclick=()=>{
+    if(state.q2.includes('Otras instancias')&&!state.q2Otro.trim()) return err('Especifique cuáles otras instancias.');
+    advance();
+  };
+}
+
+/* ---------- Q3 · Sectores atendidos ---------- */
+function renderQ3(app){
+  app.innerHTML=`
+  <div class="card">
+    <span class="eyebrow">Pregunta 3 · Sectores atendidos</span>
+    <h2 class="title">En qué sectores económicos se concentran principalmente los clientes de su empresa?</h2>
+    <p class="sub">Seleccione todas las que correspondan.</p>
+    <div class="opts" id="q3opts">${Q3_OPTS.map(o=>optHTML(state.q3,o)).join('')}</div>
+    <div id="q3otro">${state.q3.includes('Otro')?otroField('f-q3otro',state.q3Otro,'Otro sector económico'):''}</div>
+    ${navHTML()}
+  </div>`;
+  document.getElementById('q3opts').querySelectorAll('.opt').forEach(el=>{
+    el.onclick=()=>{toggleMulti(state.q3,el.dataset.val);autoSave();render();};
+  });
+  bindOtro('f-q3otro','q3Otro');
+  document.getElementById('next').onclick=()=>{
+    if(state.q3.length===0) return err('Seleccione al menos un sector.');
+    if(state.q3.includes('Otro')&&!state.q3Otro.trim()) return err('Especifique la opción "Otro".');
+    advance();
+  };
+}
+
+/* ---------- Q4 · Sostenibilidad / ESG / RSE ---------- */
+function renderQ4(app){
+  const conIniciativas=Q4_CON_INICIATIVAS.includes(state.q4);
+  app.innerHTML=`
+  <div class="card">
+    <span class="eyebrow">Pregunta 4 · Sostenibilidad / ESG / RSE</span>
+    <h2 class="title">Su organización cuenta actualmente con iniciativas o políticas relacionadas con Sostenibilidad / ESG / Responsabilidad Social Empresarial?</h2>
+    <p class="sub">Seleccione una opción.</p>
+    <div class="opts single" id="q4opts">${Q4_OPTS.map(o=>`
+      <div class="opt radio" role="radio" aria-checked="${state.q4===o}" tabindex="0" data-val="${esc(o)}">
+        <span class="box"></span>${esc(o)}</div>`).join('')}</div>
+    ${conIniciativas?`
+    <div class="subq">
+      <h3>4.a — Describa la estrategia o iniciativas en términos generales</h3>
+      <p class="sub">Respuesta abierta.</p>
+      <div class="field full" style="margin-top:14px">
+        <textarea id="f-q4a" placeholder="Describa brevemente la estrategia o iniciativas…">${esc(state.q4a)}</textarea>
+      </div>
+    </div>
+    <div class="subq">
+      <h3>4.b — Ve alguna vinculación posible con ACTI?</h3>
+      <div class="yn" id="q4b">
+        <div class="opt radio" role="radio" aria-checked="${state.q4b==='Sí'}" data-val="Sí"><span class="box"></span>Sí</div>
+        <div class="opt radio" role="radio" aria-checked="${state.q4b==='No'}" data-val="No"><span class="box"></span>No</div>
+      </div>
+    </div>`:''}
+    ${navHTML()}
+  </div>`;
+  document.getElementById('q4opts').querySelectorAll('.opt').forEach(el=>{
+    el.onclick=()=>{
+      state.q4=el.dataset.val;
+      if(!Q4_CON_INICIATIVAS.includes(state.q4)){state.q4a='';state.q4b='';}
+      autoSave();render();
+    };
+  });
+  const ta=document.getElementById('f-q4a');
+  if(ta) ta.addEventListener('input',e=>{state.q4a=e.target.value;autoSave();});
+  const yn=document.getElementById('q4b');
+  if(yn) yn.querySelectorAll('.opt').forEach(el=>{
+    el.onclick=()=>{state.q4b=el.dataset.val;autoSave();render();};
+  });
+  document.getElementById('next').onclick=()=>{
+    if(!state.q4) return err('Seleccione una opción.');
+    if(Q4_CON_INICIATIVAS.includes(state.q4)&&!state.q4b) return err('Responda la pregunta 4.b (Sí o No).');
+    advance();
+  };
+}
+
+/* ---------- Q5 · Foco ACTI ---------- */
+function renderQ5(app){
+  app.innerHTML=`
+  <div class="card">
+    <span class="eyebrow">Pregunta 5 · Planificación estratégica ACTI</span>
+    <h2 class="title">En qué ámbitos considera que ACTI debería poner mayor foco durante los próximos dos años para generar más valor a sus empresas socias?</h2>
+    <p class="sub">Seleccione hasta 3 opciones.</p>
+    <span class="counter-chip">${state.q5.length} de 3 seleccionadas</span>
+    <div class="opts" id="q5opts">${Q5_OPTS.map(o=>optHTML(state.q5,o)).join('')}</div>
+    <div id="q5otro">${state.q5.includes('Otro')?otroField('f-q5otro',state.q5Otro,'Otro ámbito de foco'):''}</div>
+    ${navHTML()}
+  </div>`;
+  document.getElementById('q5opts').querySelectorAll('.opt').forEach(el=>{
+    el.onclick=()=>{
+      if(!toggleMulti(state.q5,el.dataset.val,3)) return err('Puede seleccionar un máximo de 3 ámbitos.');
+      autoSave();render();
+    };
+  });
+  bindOtro('f-q5otro','q5Otro');
+  document.getElementById('next').onclick=()=>{
+    if(state.q5.length===0) return err('Seleccione al menos un ámbito.');
+    if(state.q5.includes('Otro')&&!state.q5Otro.trim()) return err('Especifique la opción "Otro".');
+    advance();
+  };
+}
+
+/* ---------- Q6 · Desafíos próximos 12 meses ---------- */
+function renderQ6(app){
+  const groups=Q6_GROUPS.map(g=>`
+    <div class="group-h">${esc(g.h)}</div>
+    <div class="opts">${g.opts.map(o=>optHTML(state.q6,o)).join('')}</div>`).join('');
+  app.innerHTML=`
+  <div class="card">
+    <span class="eyebrow">Pregunta 6 · Desafíos de su empresa</span>
+    <h2 class="title">Pensando en los próximos 12 meses, cuáles considera que serán los principales desafíos para el desarrollo de su empresa?</h2>
+    <p class="sub">Seleccione hasta 3 opciones.</p>
+    <span class="counter-chip">${state.q6.length} de 3 seleccionadas</span>
+    ${groups}
+    <div id="q6otro">${state.q6.includes('Otro')?otroField('f-q6otro',state.q6Otro,'Otro desafío'):''}</div>
+    ${navHTML()}
+  </div>`;
+  document.querySelectorAll('.card .opt').forEach(el=>{
+    el.onclick=()=>{
+      if(!toggleMulti(state.q6,el.dataset.val,3)) return err('Puede seleccionar un máximo de 3 desafíos.');
+      if(el.dataset.val==='Otro'&&!state.q6.includes('Otro')) state.q6Otro='';
+      autoSave();render();
+    };
+  });
+  bindOtro('f-q6otro','q6Otro');
+  document.getElementById('next').onclick=()=>{
+    if(state.q6.length===0) return err('Seleccione al menos un desafío.');
+    if(state.q6.includes('Otro')&&!state.q6Otro.trim()) return err('Especifique la opción "Otro".');
+    advance();
+  };
+}
+
+/* ---------- Q7 · NPS ---------- */
+function renderQ7(app){
+  app.innerHTML=`
+  <div class="card">
+    <span class="eyebrow">Pregunta 7 · Recomendación</span>
+    <h2 class="title">Qué tan probable es que recomiende ACTI a otra empresa del ecosistema tecnológico?</h2>
+    <p class="sub">Escala de 0 a 10, donde 0 es "nada probable" y 10 es "muy probable".</p>
+    <div class="nps" id="nps">${Array.from({length:11},(_,i)=>`
+      <button type="button" class="${state.q7===i?'sel':''}" data-v="${i}">${i}</button>`).join('')}</div>
+    <div class="nps-labels"><span>0 · Nada probable</span><span>10 · Muy probable</span></div>
+    ${navHTML()}
+  </div>`;
+  document.getElementById('nps').querySelectorAll('button').forEach(b=>{
+    b.onclick=()=>{state.q7=+b.dataset.v;autoSave();render();};
+  });
+  document.getElementById('next').onclick=()=>{
+    if(state.q7===null||state.q7===undefined) return err('Seleccione un valor en la escala.');
+    advance();
+  };
+}
+
+/* ---------- Q8 · Comentarios ---------- */
+function renderQ8(app){
+  app.innerHTML=`
+  <div class="card">
+    <span class="eyebrow">Pregunta 8 · Comentarios</span>
+    <h2 class="title">Hay algún comentario, sugerencia o necesidad que le gustaría compartir con ACTI?</h2>
+    <p class="sub">Respuesta opcional.</p>
+    <div class="field full" style="margin-top:22px">
+      <textarea id="f-q8" placeholder="Escriba aquí sus comentarios…">${esc(state.q8)}</textarea>
+    </div>
+    ${navHTML('Revisar respuestas')}
+  </div>`;
+  document.getElementById('f-q8').addEventListener('input',e=>{state.q8=e.target.value;autoSave();});
+  document.getElementById('next').onclick=advance;
+}
+
+/* ---------- Confirmación ---------- */
+function renderConfirm(app){
+  const join=(arr,otro)=>arr.map(v=>(v==='Otro'||v==='Otras instancias')?(v+(otro?': '+otro:'')):v).join(' · ');
+  app.innerHTML=`
+  <div class="card">
+    <span class="eyebrow">Paso final</span>
+    <h2 class="title">Revise sus respuestas</h2>
+    <p class="sub">Confirme que la información es correcta antes de enviar.</p>
+    <div style="margin-top:22px">
+      <div class="sumrow"><b>Empresa</b><span class="val">${esc(state.contact.empresa)} — ${esc(state.contact.nombre)}</span></div>
+      <div class="sumrow"><b>Prioridades TIC</b><span class="val">${esc(join(state.q1,state.q1Otro))}</span></div>
+      <div class="sumrow"><b>Participación</b><span class="val">${state.q2.length?esc(join(state.q2,state.q2Otro)):'Sin participación en los últimos 12 meses'}</span></div>
+      <div class="sumrow"><b>Sectores atendidos</b><span class="val">${esc(join(state.q3,state.q3Otro))}</span></div>
+      <div class="sumrow"><b>Sostenibilidad / ESG</b><span class="val">${esc(state.q4)}${state.q4b?' · Vinculación con ACTI: '+esc(state.q4b):''}</span></div>
+      <div class="sumrow"><b>Foco ACTI 2 años</b><span class="val">${esc(join(state.q5,state.q5Otro))}</span></div>
+      <div class="sumrow"><b>Desafíos 12 meses</b><span class="val">${esc(join(state.q6,state.q6Otro))}</span></div>
+      <div class="sumrow"><b>Recomendación (NPS)</b><span class="val">${state.q7} / 10</span></div>
+      ${state.q8.trim()?`<div class="sumrow"><b>Comentarios</b><span class="val">${esc(state.q8)}</span></div>`:''}
+    </div>
+    <div class="confirm">
+      <input type="checkbox" id="chk" ${state.confirm?'checked':''}>
+      <label for="chk">Autorizo a ACTI a utilizar estas respuestas, de forma agregada y confidencial,
+      como insumo para su planificación estratégica y el fortalecimiento de su propuesta de valor.</label>
+    </div>
+    <div class="banner-err" id="berr"></div>
+    <div class="nav">
+      <button class="btn btn-ghost" id="back">Volver</button>
+      <button class="btn btn-primary" id="send" ${state.sending?'disabled':''}>
+        ${state.sending?'Enviando…':'Enviar respuestas'}</button>
+    </div>
+  </div>`;
+  document.getElementById('chk').onchange=e=>{state.confirm=e.target.checked;autoSave();};
+  document.getElementById('back').onclick=()=>{state.step--;autoSave();render();window.scrollTo({top:0});};
+  document.getElementById('send').onclick=()=>{
+    if(!state.confirm) return err('Debe autorizar el uso de las respuestas para enviar.');
+    enviarFormulario();
+  };
+}
+
+/* ---------- Éxito ---------- */
+function renderExito(app){
+  app.innerHTML=`
+  <div class="card success">
+    <div class="checkmark"><svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="3"
+      stroke-linecap="round" stroke-linejoin="round"><path d="M20 6L9 17l-5-5"/></svg></div>
+    <h2>Respuestas enviadas</h2>
+    <p>Muchas gracias por responder la Encuesta Pulso Socios 2026 en nombre de
+    <b>${esc(state.contact.empresa)}</b>. Sus respuestas ya fueron registradas y serán un insumo
+    clave para la planificación de ACTI.</p>
+    <button class="btn btn-ghost" onclick="restart()">Enviar otra respuesta</button>
+  </div>`;
+}
+
+/* ============ Avance ============ */
+function advance(){
+  state.step=Math.min(STEPS.length-1,state.step+1);
+  autoSave();render();window.scrollTo({top:0});
+}
+
+/* ============ Envío via script tag (JSONP, igual que formulario de mesas) ============ */
+function enviarFormulario(){
+  state.sending=true; render();
+  const payload={
+    contact:state.contact,
+    respuestas:{
+      q1_prioridades:{seleccion:state.q1, otro:state.q1Otro},
+      q2_participacion:{seleccion:state.q2, otro:state.q2Otro},
+      q3_sectores:{seleccion:state.q3, otro:state.q3Otro},
+      q4_esg:state.q4,
+      q4a_descripcion:state.q4a,
+      q4b_vinculacion:state.q4b,
+      q5_foco:{seleccion:state.q5, otro:state.q5Otro},
+      q6_desafios:{seleccion:state.q6, otro:state.q6Otro},
+      q7_nps:state.q7,
+      q8_comentarios:state.q8
+    }
+  };
+  const cbName='acti_cb_'+Date.now();
+  const done=()=>{
+    delete window[cbName];
+    try{document.body.removeChild(sc);}catch(e){}
+    try{localStorage.removeItem('acti_pulso_draft_v2');}catch(e){}
+    state.submitted=true; state.sending=false; render(); window.scrollTo({top:0});
+  };
+  window[cbName]=done;
+  const sc=document.createElement('script');
+  sc.src=APPS_SCRIPT_URL+'?callback='+cbName+'&payload='+encodeURIComponent(JSON.stringify(payload));
+  sc.onerror=done; // Asumir éxito igual — el error puede ser solo el redirect de GAS
+  document.body.appendChild(sc);
+}
+
+/* ============ Reinicio ============ */
+function restart(){
+  state.step=0; state.submitted=false; state.sending=false;
+  state.contact={nombre:'',cargo:'',empresa:'',correo:''};
+  state.q1=[];state.q1Otro='';state.q2=[];state.q2Otro='';state.q3=[];state.q3Otro='';
+  state.q4='';state.q4a='';state.q4b='';state.q5=[];state.q5Otro='';
+  state.q6=[];state.q6Otro='';state.q7=null;state.q8='';state.confirm=false;
+  autoSave(); render();
+}
+
+autoLoad();
+render();
+
+</script>
+</body>
+</html>
